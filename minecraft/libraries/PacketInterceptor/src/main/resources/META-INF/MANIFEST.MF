@@ -1,0 +1,5 @@
+Manifest-Version: 1.0
+Premain-Class: org.jackhuang.hmcl.agent.AgentMain
+Agent-Class: org.jackhuang.hmcl.agent.AgentMain
+Can-Redefine-Classes: true
+Can-Retransform-Classes: true
