@@ -8,6 +8,7 @@ import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
+import java.lang.reflect.Method;
 
 /// Multi-client broadcast server with async queue to decouple from game thread.
 /// Packets are pushed into an unbounded queue and a dedicated consumer thread
@@ -35,7 +36,13 @@ public final class PacketSocket {
                         clients.add(pw);
                         System.out.println("[PacketAgent] +client (" + clients.size() + ")");
                         new Thread(() -> {
-                            try { s.getInputStream().read(); } catch (Exception ignored) {}
+                            try {
+                                BufferedReader br = new BufferedReader(new InputStreamReader(s.getInputStream(), "UTF-8"));
+                                String line;
+                                while ((line = br.readLine()) != null) {
+                                    CommandExecutor.execute(line);
+                                }
+                            } catch (Exception ignored) {}
                             clients.remove(pw);
                             try { pw.close(); } catch (Exception ignored) {}
                             try { s.close(); } catch (Exception ignored) {}

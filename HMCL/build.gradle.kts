@@ -395,6 +395,25 @@ tasks.register<JavaExec>("run") {
         )
     }
 
+    val appArgs = project.findProperty("appArgs") as? String
+    if (appArgs != null) {
+        val parsed = mutableListOf<String>()
+        var current = StringBuilder()
+        var inQuote = false
+        for (ch in appArgs) {
+            when (ch) {
+                '"' -> inQuote = !inQuote
+                ' ' -> if (inQuote) current.append(ch) else {
+                    if (current.isNotEmpty()) { parsed.add(current.toString()); current = StringBuilder() }
+                }
+                else -> current.append(ch)
+            }
+        }
+        if (current.isNotEmpty()) parsed.add(current.toString())
+        args(parsed)
+        logger.quiet("HMCL_ARGS: {}", parsed)
+    }
+
     doFirst {
         logger.quiet("HMCL_JAVA_OPTS: {}", vmOptions)
         logger.quiet("HMCL_JAVA_HOME: {}", hmclJavaHome ?: System.getProperty("java.home"))

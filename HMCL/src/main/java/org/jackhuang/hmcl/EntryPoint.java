@@ -42,6 +42,21 @@ public final class EntryPoint {
     private EntryPoint() {
     }
 
+    /// Returns true if the arguments indicate CLI (headless) mode.
+    private static boolean isCLIMode(String[] args) {
+        if (args.length == 0) return false;
+        for (String arg : args) {
+            if (arg.equals("--help") || arg.equals("-h")
+                    || arg.equals("--install") || arg.equals("--launch")
+                    || arg.equals("--list-versions") || arg.equals("--list-accounts")
+                    || arg.equals("--ai") || arg.equals("--world")
+                    || arg.equals("--account") || arg.equals("--java")) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public static void main(String[] args) {
         System.getProperties().putIfAbsent("java.net.useSystemProxies", "true");
         System.getProperties().putIfAbsent("javafx.autoproxy.disable", "true");
@@ -49,6 +64,16 @@ public final class EntryPoint {
 
         createHMCLDirectories();
         LOG.start(Metadata.HMCL_LOCAL_HOME.resolve("logs"));
+
+        // Route to CLI mode if headless arguments are detected
+        if (isCLIMode(args)) {
+            checkJavaFX();
+            verifyJavaFX();
+            addEnableNativeAccess();
+            enableUnsafeMemoryAccess();
+            HeadlessCLI.run(args);
+            return;
+        }
 
         checkWine();
 

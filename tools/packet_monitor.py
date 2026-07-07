@@ -316,6 +316,34 @@ class App:
         self.stats = self._panel(right, "Stats", 3)
         self.events_panel = self._panel(right, "Game Events", 5)
 
+        # ── Command bar (bottom) ──
+        cmd_frame = tk.Frame(self.root, bg="#0f3460", height=32)
+        cmd_frame.pack(fill=tk.X, side=tk.BOTTOM)
+        cmd_frame.pack_propagate(False)
+        tk.Label(cmd_frame, text=">", fg="#e94560", bg="#0f3460",
+                 font=("Consolas", 12, "bold")).pack(side=tk.LEFT, padx=(8, 2))
+        self.cmd_entry = tk.Entry(cmd_frame, bg="#16213e", fg="#00ff88",
+                                  font=("Consolas", 11), insertbackground="#00ff88",
+                                  relief=tk.FLAT, highlightthickness=0)
+        self.cmd_entry.pack(side=tk.LEFT, fill=tk.X, expand=True, padx=(0, 5), pady=2)
+        self.cmd_entry.bind("<Return>", self._send_command)
+        tk.Button(cmd_frame, text="Send", bg="#e94560", fg="white",
+                  font=("Consolas", 9, "bold"), command=self._send_command,
+                  relief=tk.FLAT, padx=10).pack(side=tk.RIGHT, padx=(0, 8))
+
+    def _send_command(self, event=None):
+        cmd = self.cmd_entry.get().strip()
+        if not cmd:
+            return
+        self.cmd_entry.delete(0, tk.END)
+        if self.client.connected:
+            try:
+                # Send JSON command via the same TCP connection
+                payload = '{"type":"Command","command":"' + cmd.replace('\\', '\\\\').replace('"', '\\"') + '"}\n'
+                self.client.sock.sendall(payload.encode("utf-8"))
+            except Exception as e:
+                self.reason_lbl.config(text=f"(Send failed: {e})")
+
     def _panel(self, parent, title, h):
         f = tk.LabelFrame(parent, text=title, fg="#e94560", bg="#16213e",
                           font=("Consolas", 10, "bold"))

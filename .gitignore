@@ -18,6 +18,10 @@ minecraft-exported-crash-info*
 hmcl-exported-logs-*
 terracotta-log-*
 *.hmcl-theme
+
+# PacketInterceptor build artifacts
+minecraft/libraries/PacketInterceptor/build/
+tools/__pycache__/
 /.java/
 /.local/
 /.cache/

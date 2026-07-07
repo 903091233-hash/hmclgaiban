@@ -15,6 +15,7 @@ public final class AgentMain {
     public static void premain(String agentArgs, Instrumentation inst) {
         System.out.println("[PacketAgent] Agent loaded");
         inst.addTransformer(new PacketTransformer(), true);
+        inst.addTransformer(new XRayTransformer(), true);
 
         // Start TCP server for AI to connect
         PacketSocket.start(25580);

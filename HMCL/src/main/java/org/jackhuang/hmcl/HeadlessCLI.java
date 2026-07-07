@@ -223,19 +223,35 @@ public final class HeadlessCLI {
         return list.isEmpty() ? null : list.get(0);
     }
 
-    private static JavaRuntime java() {
+    private static JavaRuntime java() throws Exception {
         if (javaPath != null) {
             Path jp = Paths.get(javaPath);
-            if (Files.isExecutable(jp)) return JavaManager.fromExecutable(jp);
+            if (Files.isExecutable(jp)) {
+                JavaRuntime rt = JavaManager.getJava(jp);
+                if (rt != null) return rt;
+            }
         }
-        return JavaManager.getPlatformJava();
+        // Fallback: use the first compatible Java from the repository
+        for (JavaRuntime rt : JavaManager.getAllJava()) {
+            if (JavaManager.isCompatible(rt.getPlatform())) {
+                return rt;
+            }
+        }
+        // Last resort: JDK 17
+        Path jdk17 = Paths.get("D:\\Java\\jdk-17\\bin\\java.exe");
+        if (Files.isExecutable(jdk17)) return JavaManager.getJava(jdk17);
+        return null;
     }
 
     private static GameDirectory dir() {
         GameDirectory gd = GameDirectoryManager.getSelectedGameDirectory();
         if (gd != null) return gd;
-        GameDirectory result = new GameDirectory(Metadata.HMCL_LOCAL_HOME.resolve(".minecraft"));
-        GameDirectoryManager.setSelectedGameDirectory(result);
-        return result;
+        // Create default with proper constructor
+        GameDirectory defaultGd = new GameDirectory(
+            GameDirectoryManager.newGameDirectoryId(),
+            null,
+            PortablePath.of(".minecraft"));
+        GameDirectoryManager.setSelectedGameDirectory(defaultGd);
+        return defaultGd;
     }
 }
